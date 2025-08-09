@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>改行タグ変換アプリ 《BASE→楽天》</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        .input-section, .output-section {
+            margin-bottom: 40px;
+            max-width: 90%;
+            width: 90%;
+            margin-left: auto;
+            margin-right: auto;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-align: center;
+            flex-wrap: wrap;
+        }
+
+        .section-title .red-text {
+            color: #dc3545;
+            font-weight: 500;
+            margin-left: 8px;
+        }
+
+        .icon {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 20px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 16px;
+            line-height: 1.6;
+            resize: vertical;
+            transition: all 0.3s ease;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        #inputText {
+            background: #f8f9fa;
+        }
+
+        #outputText {
+            background: #fff5f5;
+            color: #2d3748;
+            font-family: 'Consolas', 'Monaco', monospace;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .preview-section {
+            margin-top: 40px;
+            margin-bottom: 40px;
+            padding: 25px;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 15px;
+            border-left: 5px solid #ff6b6b;
+            max-width: 90%;
+            width: 90%;
+            margin-left: auto;
+            margin-right: auto;
+            box-sizing: border-box;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .preview-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #d63031;
+            margin-bottom: 15px;
+        }
+
+        .preview-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            line-height: 1.6;
+            min-height: 60px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin: 20px auto;
+            flex-wrap: wrap;
+            max-width: 90%;
+            width: 90%;
+            justify-content: center;
+        }
+
+        .stat-item {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            min-width: 120px;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #4facfe;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .controls {
+                justify-content: center;
+            }
+            
+            .section-title {
+                font-size: 1.1rem;
+                text-align: center;
+            }
+            
+            .input-section, .output-section, .preview-section {
+                padding: 20px;
+                max-width: 95%;
+                width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+                    <div class="header">
+            <h1>改行タグ変換アプリ 《BASE→楽天》</h1>
+            <p>テキストの改行を自動的にHTMLタグに変換（文末に&lt;br&gt;&lt;br&gt;&lt;br&gt;を自動追加）</p>
+        </div>
+        
+        <div class="content">
+            <div class="input-section">
+                <div class="section-title">
+                    <div class="icon">📝</div>
+                    入力テキスト
+                </div>
+                <textarea id="inputText" placeholder="ここに改行を含む文章を入力してください...
+
+例：
+テレビ・雑誌・SNSで話題！
+【 清め レソット】 天然石入りの 浄化アロマ ディフューザー
+
+神聖なる大地の恵みであるエッセンシャルオイルを贅沢にブレンドした良い香りのアロマ
+・聖なるハーブ（ホワイトセージ）
+・聖なる木（パロサント）"></textarea>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-secondary" onclick="clearAll()">
+                    🗑️ クリア
+                </button>
+                <button class="btn btn-success" onclick="copyOutput()">
+                    📋 結果をコピー
+                </button>
+            </div>
+
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="lineCount">0</div>
+                    <div class="stat-label">行数</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="charCount">0</div>
+                    <div class="stat-label">文字数</div>
+                </div>
+            </div>
+
+            <div class="output-section">
+                <div class="section-title">
+                    <div class="icon">🔧</div>
+                    文章変換
+                    <span class="red-text">(*PC用商品説明文*)</span>
+                </div>
+                <textarea id="outputText" readonly placeholder="変換されたHTMLタグ付きテキストがここに表示されます"></textarea>
+            </div>
+
+            <!-- 画像URL変換セクション -->
+            <div class="input-section">
+                <div class="section-title">
+                    <div class="icon">🖼️</div>
+                    画像URL変換
+                </div>
+                <textarea id="imageUrlInput" placeholder="画像URLを入力してください（1行に1つのURL）
+
+例：
+https://image.rakuten.co.jp/lessentiel-japon/cabinet/12280817/imgrc0116282425.jpg
+https://example.com/image2.jpg" style="min-height: 120px;"></textarea>
+            </div>
+            </div>
+
+            <!-- 総合変換結果セクション -->
+            <div class="output-section">
+                <div class="section-title">
+                    <div class="icon">📋</div>
+                    文章+画像 変換
+                    <span class="red-text">(*スマートフォン用商品説明文*)</span>
+                </div>
+                <div class="controls">
+                    <button class="btn btn-success" onclick="copyCombinedOutput()">
+                        📋 統合結果をコピー
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearCombined()">
+                        🗑️ 統合結果クリア
+                    </button>
+                </div>
+                <textarea id="combinedOutput" readonly placeholder="文章の変換結果と画像タグを統合した最終結果がここに表示されます" style="min-height: 200px; background: #f9f9f9; border: 2px solid #28a745; white-space: pre-wrap; word-wrap: break-word; font-family: 'Consolas', 'Monaco', monospace;"></textarea>
+            </div>
+
+            <div class="preview-section">
+                <div class="preview-title">📋 HTMLプレビュー</div>
+                <div class="preview-content" id="preview">
+                    変換後のテキストがHTMLとして表示されます
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const inputText = document.getElementById('inputText');
+        const outputText = document.getElementById('outputText');
+        const preview = document.getElementById('preview');
+        const lineCount = document.getElementById('lineCount');
+        const charCount = document.getElementById('charCount');
+
+        // リアルタイム変換
+        inputText.addEventListener('input', convertText);
+        
+        // 画像URL入力のリアルタイム変換
+        document.getElementById('imageUrlInput').addEventListener('input', convertImageUrls);
+
+        function convertText() {
+            const text = inputText.value;
+            
+            // 統計情報を更新
+            updateStats(text);
+            
+            if (!text.trim()) {
+                outputText.value = '';
+                preview.innerHTML = '変換後のテキストがHTMLとして表示されます';
+                return;
+            }
+
+            // 改行を変換する処理
+            let converted = text;
+            
+            // 文末の改行を削除（後で統一的に追加するため）
+            converted = converted.replace(/\n+$/, '');
+            
+            // 3行以上の連続改行を2行改行に統一
+            converted = converted.replace(/\n{3,}/g, '\n\n');
+            
+            // 連続する改行を一時的なマーカーに置換
+            converted = converted.replace(/\n\n+/g, '___DOUBLE_BR___');
+            
+            // 単一の改行を<br>に変換
+            converted = converted.replace(/\n/g, '<br>\n');
+            
+            // 二重改行マーカーを<br><br>に変換（2行空ける）
+            converted = converted.replace(/___DOUBLE_BR___/g, '<br><br>\n\n');
+            
+            // 文章の最後に<br><br><br>を追加
+            if (converted.trim()) {
+                converted = converted + '<br><br><br>';
+            }
+
+            // 結果を出力
+            outputText.value = converted;
+            // プレビューでは改行コードを削除してHTML表示
+            preview.innerHTML = converted.replace(/\n/g, '') || '変換後のテキストがHTMLとして表示されます';
+            
+            // 自動的に総合結果も更新
+            combineResults();
+        }
+
+        function convertImageUrls() {
+            const urls = document.getElementById('imageUrlInput').value;
+            
+            if (!urls.trim()) {
+                combineResults();
+                return;
+            }
+            
+            // URLを行ごとに分割
+            const urlLines = urls.split('\n').filter(line => line.trim());
+            let converted = '';
+            
+            urlLines.forEach((url, index) => {
+                url = url.trim();
+                if (url) {
+                    converted += `<img src="${url}" width="100%"><br><br>\n\n`;
+                }
+            });
+            
+            // 統合結果に直接反映
+            combineResults(converted);
+        }
+
+        function combineResults(imageResult = null) {
+            const textResult = outputText.value;
+            let finalImageResult = imageResult;
+            
+            // imageResultが指定されていない場合は、URLから生成
+            if (finalImageResult === null) {
+                const urls = document.getElementById('imageUrlInput').value;
+                finalImageResult = '';
+                
+                if (urls.trim()) {
+                    const urlLines = urls.split('\n').filter(line => line.trim());
+                    urlLines.forEach((url, index) => {
+                        url = url.trim();
+                        if (url) {
+                            finalImageResult += `<img src="${url}" width="100%"><br><br>\n\n`;
+                        }
+                    });
+                }
+            }
+            
+            const combinedOutput = document.getElementById('combinedOutput');
+            
+            let combined = '';
+            
+            if (textResult.trim()) {
+                // 文章の結果をコピーし、<br><br><br>の部分を3行空けて表示
+                let processedText = textResult.replace(/<br><br><br>/g, '<br><br><br>\n\n\n');
+                combined += processedText;
+                
+                if (finalImageResult.trim()) {
+                    // 文章の最後が<br><br><br>で終わっている場合、追加の改行は不要
+                    if (!textResult.endsWith('<br><br><br>')) {
+                        combined += '\n';
+                    }
+                }
+            }
+            
+            if (finalImageResult.trim()) {
+                combined += finalImageResult;
+            }
+            
+            combinedOutput.value = combined;
+        }
+
+        function clearCombined() {
+            document.getElementById('combinedOutput').value = '';
+        }
+
+        async function copyCombinedOutput() {
+            const combinedOutput = document.getElementById('combinedOutput');
+            if (!combinedOutput.value.trim()) {
+                alert('コピーする統合結果がありません。');
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(combinedOutput.value);
+                
+                // コピー成功のフィードバック
+                const btn = event.target;
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '✅ コピー完了！';
+                btn.style.background = '#28a745';
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.style.background = '#28a745';
+                }, 2000);
+                
+            } catch (err) {
+                // フォールバック
+                combinedOutput.select();
+                document.execCommand('copy');
+                alert('統合結果をコピーしました！');
+            }
+        }
+
+        function clearImageUrls() {
+            document.getElementById('imageUrlInput').value = '';
+            combineResults(); // 統合結果も更新
+        }
+
+        function updateStats(text) {
+            // 行数をカウント（空行も含む）
+            const lines = text.split('\n').length;
+            lineCount.textContent = text ? lines : 0;
+            
+            // 文字数をカウント
+            charCount.textContent = text.length;
+        }
+
+        function clearAll() {
+            inputText.value = '';
+            outputText.value = '';
+            preview.innerHTML = '変換後のテキストがHTMLとして表示されます';
+            updateStats('');
+            combineResults(); // 統合結果もクリア
+        }
+
+        async function copyOutput() {
+            if (!outputText.value.trim()) {
+                alert('コピーするテキストがありません。');
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(outputText.value);
+                
+                // コピー成功のフィードバック
+                const btn = event.target;
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '✅ コピー完了！';
+                btn.style.background = '#28a745';
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.style.background = '#28a745';
+                }, 2000);
+                
+            } catch (err) {
+                // フォールバック: 古いブラウザ対応
+                outputText.select();
+                document.execCommand('copy');
+                alert('テキストをコピーしました！');
+            }
+        }
+
+        // 初期化
+        convertText();
+    </script>
+</body>
+</html>
